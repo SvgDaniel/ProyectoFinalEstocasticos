@@ -1,0 +1,60 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{graphicx,amsmath,booktabs}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries Simulación de la carga de un servidor web}\\[2pt]
+{\large Proceso de difusión y Monte Carlo}\\[5pt]
+Daniel Sebastián Vargas Gutiérrez\\
+YouTube: \underline{\hspace{3.2cm}}\qquad Repositorio: \underline{\hspace{3.2cm}}
+\end{center}
+\section*{Modelo}
+Durante los primeros 600 segundos de inscripciones, la tasa de tráfico en peticiones por segundo es $\lambda(t)=m(t)e^{X(t)}$. La base $m(t)=8+17\exp[-((t-180)/120)^2]$ alcanza 25 peticiones/s al tercer minuto. El ruido de Ornstein--Uhlenbeck satisface
+\[
+ dX_t=-\theta X_t\,dt+\sigma\,dB_t,\qquad
+ \theta=1/60\ {\rm s}^{-1},\quad \sigma=0{,}04\ {\rm s}^{-1/2},\quad
+ X_0\sim\mathcal N(0,v),\quad v=\sigma^2/(2\theta).
+\]
+Al integrar sobre un paso $h=0{,}1$ s, Euler--Maruyama aproxima la deriva por $-\theta X_k h$. El incremento browniano tiene varianza $h$, de modo que se representa por $\sqrt h Z_k$ con $Z_k$ normales estándar independientes. Así, $X_{k+1}=(1-\theta h)X_k+\sigma\sqrt h Z_k$.
+
+Para validar Monte Carlo se generaron $10^5$ valores independientes de la marginal estacionaria exacta de $X(600)$. Para estudiar cruces se simularon 1000 trayectorias independientes, compartidas entre configuraciones para comparar capacidades ante el mismo tráfico. Con $c$ servidores, el umbral es $0{,}8(10c)=8c$. El evento es superar ese umbral en cualquiera de los 6001 nodos. El tiempo y el exceso se aproximan sumando, sobre los 6000 extremos izquierdos, $h\,\mathbf{1}_{\{\lambda_k>8c\}}$ y $h\max(\lambda_k-8c,0)$, respectivamente. La malla puede omitir cruces entre nodos.
+
+Las medias incluyen las ventanas con resultado cero. Sus intervalos del 95\,\% son $\bar x\pm z s/\sqrt N$, con desviación muestral $s$ y $z=1{,}96$. Para una proporción $\hat p$ se usa el intervalo de Wilson
+\[
+\frac{\hat p+z^2/(2N)\ \pm\ z\sqrt{\hat p(1-\hat p)/N+z^2/(4N^2)}}{1+z^2/N}.
+\]
+\section*{Resultados}
+La varianza teórica es $0{,}048$. Entre trayectorias, las varianzas muestrales a 300 y 600 s fueron $0{,}05064$ y $0{,}04547$, con errores relativos de $5{,}50\,\%$ y $5{,}27\,\%$. Son comparables con la escala de muestreo $\sqrt{2/1000}=4{,}47\,\%$. La figura 1 muestra cómo las fluctuaciones multiplicativas pueden elevar el tráfico por encima del pico base.
+\begin{center}
+\includegraphics[width=.84\linewidth]{../resultados/trayectorias.png}\\
+{\small Figura 1. Cinco aperturas simuladas frente al perfil base.}
+\end{center}
+\newpage
+El parámetro $\theta$ determina cuánto persiste una desviación del logaritmo de la tasa respecto de su base. Duplicarlo reduce el tiempo característico de 60 a 30 s y la varianza de $X$ a $0{,}024$. Duplicar solo $\sigma$ duplica la amplitud de las perturbaciones instantáneas y cuadruplica la varianza a $0{,}192$, manteniendo la escala de reversión.
+
+La probabilidad exacta $p=1-\Phi(0{,}2/\sqrt{0{,}048})=0{,}180655$ quedó dentro de los cinco intervalos de Wilson calculados con prefijos sucesivos de la misma muestra. Con $10^5$ valores se obtuvo $\hat p=0{,}17995$. En la figura 2, la pendiente ajustada en escala logarítmica para la semiamplitud fue $-0{,}481$, cercana a $-1/2$. La del error absoluto fue $-0{,}391$. El error aumentó al pasar de 100 a 1000 valores porque la estimación con 100 estuvo fortuitamente cerca del valor exacto.
+\begin{center}
+\includegraphics[width=.85\linewidth]{../resultados/validacion_monte_carlo.png}\\
+{\small Figura 2. Precisión de la estimación de $P(X(600)>0{,}2)$.}
+\end{center}
+El cuadro 1 resume el riesgo de al menos un cruce y su impacto medio por apertura. Para siete réplicas solo una ventana tuvo exceso. En ese caso la aproximación normal para las medias alcanza límites inferiores negativos, aunque todas las observaciones sean no negativas.
+\begin{center}
+{\small Cuadro 1. Estimaciones e intervalos del 95\,\% entre corchetes.}\\[4pt]
+\small
+\begin{tabular}{rlll}\toprule
+$c$ & Riesgo (\%) & Tiempo (s) & Exceso (peticiones)\\\midrule
+2 & 100 [99,62\,;\,100] & 204,46 [201,73\,;\,207,19] & 1378,36 [1336,79\,;\,1419,93]\\
+3 & 94,70 [93,13\,;\,95,93] & 69,70 [66,68\,;\,72,71] & 316,07 [293,78\,;\,338,36]\\
+4 & 47,50 [44,42\,;\,50,60] & 11,74 [10,41\,;\,13,06] & 43,18 [36,15\,;\,50,22]\\
+5 & 12,90 [10,96\,;\,15,12] & 1,325 [0,962\,;\,1,687] & 3,906 [2,468\,;\,5,343]\\
+6 & 1,90 [1,22\,;\,2,95] & 0,068 [0,023\,;\,0,114] & 0,135 [0,015\,;\,0,256]\\
+7 & 0,10 [0,018\,;\,0,564] & 0,0019 [$-0{,}0018$\,;\,0,0056] & 0,0041 [$-0{,}0040$\,;\,0,0122]\\
+\bottomrule\end{tabular}
+\end{center}
+\section*{Conclusiones}
+Se recomiendan seis réplicas. Hubo saturación en 19 de 1000 aperturas y el extremo superior de Wilson fue $2{,}95\,\%$, por debajo del $5\,\%$. Con cinco réplicas alcanzó $15{,}12\,\%$. El cálculo determinista recomienda $\lceil25/8\rceil=4$, pero su umbral de 32 peticiones/s se superó en el $47{,}5\,\%$ de las ventanas simuladas. Las dos réplicas adicionales aportan margen frente a picos aleatorios durante la apertura. El criterio mide el riesgo de superar el 80\,\% de uso en diez minutos, sin estimar directamente caídas del portal.
+
+{\footnotesize D. J. Higham (2001), \emph{An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations}, SIAM Review 43, 525--546. A. B. Owen (2013), \emph{Monte Carlo Theory, Methods and Examples}, cap. 2.}
+\end{document}
