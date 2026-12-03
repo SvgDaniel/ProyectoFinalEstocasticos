@@ -19,4 +19,3 @@ Se verificó con Python 3.12, NumPy 2.5.5 y Matplotlib 3.11.2. El cálculo de la
 - `estadistica.py` calcula los intervalos y valida Monte Carlo con la distribución terminal conocida.
 - `main.py` fija la semilla, compara las capacidades y genera los archivos.
 - `reporte/` contiene el informe y su fuente. Para actualizar el PDF con Tectonic instalado, ejecutar `tectonic reporte/reporte.tex` desde la raíz. Completar los dos enlaces en el fuente antes de entregar. Si se cambian los parámetros o la semilla, actualizar también el texto y el cuadro a partir de los nuevos resultados.
-- `preparacion/` contiene material personal para estudiar y grabar la demostración.
