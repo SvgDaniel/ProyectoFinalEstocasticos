@@ -1,14 +1,16 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[margin=1.9cm]{geometry}
 \usepackage{graphicx,amsmath,booktabs}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{3pt}
 \begin{document}
 \begin{center}
 {\Large\bfseries Simulación de la carga de un servidor web}\\[2pt]
 {\large Proceso de difusión y Monte Carlo}\\[5pt]
-Daniel Sebastián Vargas Gutiérrez\\
-YouTube: \underline{\hspace{3.2cm}}\qquad Repositorio: \underline{\hspace{3.2cm}}
+Daniel Sebastian Vargas Gutierrez\\
+\href{https://youtu.be/G0sMx_qctyo}{Video en YouTube}\qquad
+\href{https://github.com/SvgDaniel/ProyectoFinalEstocasticos}{Repositorio en GitHub}
 \end{center}
 \section*{Modelo}
 Durante los primeros 600 segundos de inscripciones, la tasa de tráfico en peticiones por segundo es $\lambda(t)=m(t)e^{X(t)}$. La base $m(t)=8+17\exp[-((t-180)/120)^2]$ alcanza 25 peticiones/s al tercer minuto. El ruido de Ornstein--Uhlenbeck satisface

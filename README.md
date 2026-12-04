@@ -7,8 +7,8 @@ Proyecto de Procesos Estocásticos de Daniel Sebastián Vargas Gutiérrez. Se bu
 Desde esta carpeta, con Python 3 y pip instalados, ejecutar en una terminal:
 
 ```sh
-python -m pip install -r requirements.txt
-python main.py
+py -m pip install -r requirements.txt
+py main.py
 ```
 
 Se verificó con Python 3.12, NumPy 2.5.5 y Matplotlib 3.11.2. El cálculo de la normal usa la biblioteca estándar de Python. El programa imprime las varianzas, el contraste con la probabilidad exacta y la decisión. En `resultados/` escribe dos figuras PNG, las métricas con intervalos en `metricas.csv` y los cinco prefijos en `validacion.csv`. Las probabilidades de los CSV están en escala de 0 a 1.
